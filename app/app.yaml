@@ -1,0 +1,10 @@
+command: ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+env:
+  # REQUIRED: name of the Model Serving endpoint hosting your MAAB supervisor agent
+  # (e.g. "mas-xxxxxxxx-endpoint"). Find it at /ml/endpoints in your workspace.
+  - name: MAAB_ENDPOINT_NAME
+    value: "<YOUR_MAAB_ENDPOINT_NAME>"
+  # OPTIONAL: comma-separated list of tool names the supervisor emits for Knowledge
+  # Assistant sub-agents. Leave empty if you only use Genie + UC function tools.
+  - name: MAAB_KNOWLEDGE_ASSISTANT_TOOLS
+    value: ""

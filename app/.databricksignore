@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+frontend/node_modules/
+frontend/src/
+frontend/public/
+frontend/*.config.*
+frontend/tsconfig*.json
+frontend/package*.json
+frontend/index.html
+backend/tests/
+.DS_Store
+*.log

@@ -1,0 +1,55 @@
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "primaryColor": "#1C3557",
+    "primaryTextColor": "#FFFFFF",
+    "primaryBorderColor": "#2E5F8A",
+    "lineColor": "#5A7FA8",
+    "secondaryColor": "#2E5F8A",
+    "tertiaryColor": "#EEF3F8",
+    "edgeLabelBackground": "#FFFFFF",
+    "clusterBkg": "#EEF3F8",
+    "clusterBorder": "#A3BBCF",
+    "fontFamily": "Inter, Segoe UI, sans-serif",
+    "fontSize": "14px",
+    "nodeBorder": "#2E5F8A",
+    "mainBkg": "#1C3557",
+    "nodeTextColor": "#FFFFFF"
+  }
+}}%%
+flowchart LR
+    subgraph BROWSER["  Browser  "]
+        direction TB
+        SPA["React + Vite + Tailwind\nSPA (static files)"]
+    end
+
+    subgraph APP["  Databricks App (FastAPI)  "]
+        direction TB
+        ME["GET /api/me\nuser info from headers"]
+        CHAT["POST /api/chat\nNDJSON stream"]
+        CONV["GET · POST /api/conversations\nin-memory store"]
+        AS["agent_service\n─────────────────\nreads X-Forwarded-Access-Token\nopens SSE to MAS endpoint\nparses response.output_text.delta\nclassifies tool calls by name pattern\nre-emits compact NDJSON lines"]
+        CHAT --> AS
+    end
+
+    subgraph SERVING["  Databricks Model Serving  "]
+        MAS["Multi-Agent Supervisor\nagent/v1/responses\n(Databricks AI Builder)"]
+    end
+
+    subgraph AGENTS["  Sub-agents (invoked by supervisor)  "]
+        direction TB
+        GENIE["Genie Spaces\ntext-to-SQL → UC tables"]
+        UCF["UC Functions\nSQL / Python TVFs"]
+        KA["Knowledge Assistants\nRAG → UC volumes"]
+    end
+
+    SPA -- "HTTPS / NDJSON stream" --> CHAT
+    SPA -- "HTTPS" --> ME
+    SPA -- "HTTPS" --> CONV
+    AS -- "SSE · Responses API\n(on-behalf-of-user OAuth)" --> MAS
+    MAS -- "tool call" --> GENIE
+    MAS -- "tool call" --> UCF
+    MAS -- "tool call" --> KA
+    GENIE -- "SQL via Genie API" --> MAS
+    UCF -- "result" --> MAS
+    KA -- "RAG result" --> MAS

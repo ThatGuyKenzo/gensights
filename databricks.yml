@@ -1,0 +1,19 @@
+bundle:
+  name: gensights-chat
+
+workspace:
+  # REQUIRED: Set to your Databricks workspace URL, e.g. https://adb-1234567890123456.7.azuredatabricks.net
+  host: <YOUR_WORKSPACE_HOST>
+  # REQUIRED: Set to the Databricks CLI profile configured for this workspace
+  # (see `databricks auth login --host <host> --profile <name>`).
+  # Alternatively, remove this line and rely on DATABRICKS_HOST / DATABRICKS_TOKEN env vars.
+  profile: <YOUR_CLI_PROFILE>
+
+resources:
+  apps:
+    gensights_chat:
+      name: "gensights-chat"
+      description: "Gensights — Multi-Agent Supervisor chat frontend"
+      source_code_path: ./app
+      user_api_scopes:
+        - serving.serving-endpoints
